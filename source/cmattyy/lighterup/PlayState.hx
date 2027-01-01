@@ -25,7 +25,7 @@ class PlayState extends FlxState
 	var flierGroundY:Float;
 	var flierHighestY:Float;
 
-	public var flierGroundYDifference(get, never):Float;
+	var flierGroundYDifference(get, never):Float;
 
 	function get_flierGroundYDifference():Float
 		return Math.round(flierGroundY - flier.y);
@@ -34,6 +34,8 @@ class PlayState extends FlxState
 	var startingTime:Date;
 
 	var flying = false;
+
+	var shop:FlxSprite;
 
 	override public function create()
 	{
@@ -49,10 +51,14 @@ class PlayState extends FlxState
 
 		FlxG.camera.follow(flier);
 
-		add(timer = new FlxText(0, 0, FlxG.width, '0s'));
+		add(timer = new FlxText(0, 0, FlxG.width, '0s\nScore: 0 / $flierHighestY\nLevel: ${flierProperties.level}'));
 		timer.scrollFactor.set();
 		timer.y = timer.size;
 		timer.alignment = CENTER;
+
+		add(shop = new FlxSprite().loadGraphic('assets/ui/shop.png'));
+		shop.screenCenter(Y);
+		shop.scrollFactor.set();
 
 		flierGroundY = flier.y;
 	}
@@ -63,6 +69,9 @@ class PlayState extends FlxState
 
 		if (!flying && FlxG.keys.justPressed.SPACE)
 			beginFlight();
+
+		if (!flying && FlxG.mouse.justPressed && FlxG.mouse.overlaps(shop))
+			upgrade();
 
 		if (flying)
 			flightUpdate();
@@ -88,6 +97,7 @@ class PlayState extends FlxState
 
 		timer.text = '${(Date.now().getTime() - startingTime.getTime()) / 1000}s';
 		timer.text += '\nScore: $flierGroundYDifference / $flierHighestY';
+		timer.text += '\nLevel: ${flierProperties.level}';
 
 		if (flierTargets.yVel <= 0 && flier.y >= flierGroundY)
 		{
@@ -95,5 +105,16 @@ class PlayState extends FlxState
 			flier.velocity.y = 0;
 			flier.y = flierGroundY;
 		}
+	}
+
+	function upgrade()
+	{
+		if (flierProperties.level == 1)
+			flierProperties = {
+				level: 2,
+				oxygenRequired: true,
+				vThrust: 20.0,
+				lerp: 0.06,
+			}
 	}
 }
